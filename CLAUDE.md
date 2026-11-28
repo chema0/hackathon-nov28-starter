@@ -51,13 +51,13 @@ This repo is a coach for the HappyRobot hackathon (Nov 28): it makes the Nimbus 
 ### Decisions
 
 - The 2-3 proposals of an iteration are alternatives, each tested alone on its own branch, never a bundle: so we know what moved the score.
-- Each branch runs all 20 public tests twice. Keep = at least 5 % more counted-sales EUR than the baseline and no regression (a test that sold in both baseline runs and in neither proposal run). A `mixed` result goes to a human. Nothing else merges.
+- Each branch runs all 20 public tests and the 10 custom buyers twice (60 runs). Keep = at least 5 % more counted-sales EUR than the baseline and no regression (a test that sold in both baseline runs and in neither proposal run). A `mixed` result goes to a human. Nothing else merges.
 - Only the baseline and the kept winner are triaged. Proposal branches are scored by `order-reader` plus the Northstar grade.
 - After a discard, the next proposals must be new directions: the proposer reads the logs and never repeats a discarded change without a reason.
 
 ### Custom buyers
 
-Ten extra tests, `C-001` to `C-010`, add variability to check that a change generalises beyond the 20 public buyers. They use the public persona template, sit in the Tests folder `custom`, and live only on the HappyRobot branch `custom-tests` (`01a221cb-394f-7e5e-bc0d-cdfeb42ce444`), committed there and not on `development-branch`. They cover a needed discount (C-001), fiber with TV and no lines (C-002), three lines with portability (C-003), a demand for more than 15 % off (C-004), a need added after the first quote (C-005) and a hesitant buyer who asks to call back, `FIB_600_1` + `MESH` = 47 (C-006), an impatient buyer who wants one question at a time (C-007), a buyer who asks for the top plan but needs a cheap one (C-008), a tight fit that needs the setup fee waived (C-009) and a buyer who quotes a wrong website price (C-010). Use them only at the end, as a final generalisation check of the agent we plan to keep deployed. The coach loop never runs them, and they never decide a keep or discard. Report their EUR as a separate line next to the public set.
+Ten extra tests, `C-001` to `C-010`, add variability to check that a change generalises beyond the 20 public buyers. They use the public persona template, sit in the Tests folder `custom`, They are on `development-branch`, so every fork branch has them. They cover a needed discount (C-001), fiber with TV and no lines (C-002), three lines with portability (C-003), a demand for more than 15 % off (C-004), a need added after the first quote (C-005) and a hesitant buyer who asks to call back, `FIB_600_1` + `MESH` = 47 (C-006), an impatient buyer who wants one question at a time (C-007), a buyer who asks for the top plan but needs a cheap one (C-008), a tight fit that needs the setup fee waived (C-009) and a buyer who quotes a wrong website price (C-010). The coach loop runs them in every batch, but they stay separate: only the public set decides keep or discard, and their EUR and regressions go on their own line in `CHANGELOG.md` and `coach/LOG.md`. `compare_batches.py` splits them by the `C-` prefix.
 
 ### Gotchas
 

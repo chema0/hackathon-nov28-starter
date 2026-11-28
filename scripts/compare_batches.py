@@ -3,7 +3,8 @@
 Usage: python3 scripts/compare_batches.py <baseline.json> <proposal.json>
 Each file is a list of runs with test, northstar_grade, order (or null) and optional order_calls:
 a merged triage batch (merge_batch.py) or a scored batch (order-reader outputs plus grades).
-Prints one JSON object. Rules: .claude/skills/coach-loop/SKILL.md.
+Prints one JSON object. Only public tests (P-*) decide; custom buyers (C-*) are reported apart.
+Rules: .claude/skills/coach-loop/SKILL.md.
 """
 import json
 import sys
@@ -22,12 +23,23 @@ def sold_by_test(runs):
     return sold
 
 
+def regressions_between(baseline, proposal):
+    base_sold, prop_sold = sold_by_test(baseline), sold_by_test(proposal)
+    return sorted(t for t, s in base_sold.items() if all(s) and not any(prop_sold.get(t, [])))
+
+
+def custom(runs):
+    return [r for r in runs if r["test"].startswith("C-")]
+
+
 def compare(baseline, proposal):
+    custom_base, custom_prop = custom(baseline), custom(proposal)
+    baseline = [r for r in baseline if not r["test"].startswith("C-")]
+    proposal = [r for r in proposal if not r["test"].startswith("C-")]
     base_eur = sum(sale_value(r) for r in baseline)
     prop_eur = sum(sale_value(r) for r in proposal)
     gain = (prop_eur - base_eur) / base_eur if base_eur > 0 else (1.0 if prop_eur > 0 else 0.0)
-    base_sold, prop_sold = sold_by_test(baseline), sold_by_test(proposal)
-    regressions = sorted(t for t, s in base_sold.items() if all(s) and not any(prop_sold.get(t, [])))
+    regressions = regressions_between(baseline, proposal)
     if gain >= MIN_GAIN and not regressions:
         decision = "keep"
     elif gain > 0:
@@ -35,7 +47,10 @@ def compare(baseline, proposal):
     else:
         decision = "discard"
     return {"baseline_eur": base_eur, "proposal_eur": prop_eur, "gain": round(gain, 4),
-            "regressions": regressions, "decision": decision}
+            "regressions": regressions, "decision": decision,
+            "custom_baseline_eur": sum(sale_value(r) for r in custom_base),
+            "custom_proposal_eur": sum(sale_value(r) for r in custom_prop),
+            "custom_regressions": regressions_between(custom_base, custom_prop)}
 
 
 def _self_check():
@@ -52,6 +67,9 @@ def _self_check():
     assert sale_value({**run("P-003", 50), "order_calls": 2}) == 0
     assert sale_value({"test": "x", "northstar_grade": "passed",
                        "order": {"plan_id": "FIB_1G_2", "final_monthly_fee": 69}}) == 12 * 69 + 49
+    lost_custom = compare(base + [run("C-001", 49.5)] * 2, base + [run("C-001")] * 2)
+    assert lost_custom["decision"] == "discard" and lost_custom["regressions"] == [], lost_custom
+    assert lost_custom["custom_regressions"] == ["C-001"] and lost_custom["custom_baseline_eur"] == 1188
     print("self-check ok")
 
 
