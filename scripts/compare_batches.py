@@ -58,8 +58,8 @@ def _self_check():
         order = {"plan_id": "FIB_300", "final_monthly_fee": fee, **kw} if fee else None
         return {"test": test, "northstar_grade": grade, "order": order}
     base = [run("P-001", 29), run("P-001", 29), run("P-002"), run("P-002")]
-    assert compare(base, [run("P-001", 29), run("P-001", 29), run("P-002", 42), run("P-002")])["decision"] == "keep"
-    lost = compare(base, [run("P-001"), run("P-001"), run("P-002", 69), run("P-002", 69)])
+    assert compare(base, [run("P-001", 29), run("P-001", 29), run("P-002", 42, plan_id="FIB_600_1"), run("P-002")])["decision"] == "keep"
+    lost = compare(base, [run("P-001"), run("P-001"), run("P-002", 55, plan_id="FIB_600_2"), run("P-002", 55, plan_id="FIB_600_2")])
     assert lost["decision"] == "mixed" and lost["regressions"] == ["P-001"], lost
     assert compare(base, base)["decision"] == "discard"
     assert compare(base, [run("P-001", 29, grade="failed")] * 2 + base[2:])["decision"] == "discard"
@@ -67,7 +67,11 @@ def _self_check():
     assert sale_value({**run("P-003", 50), "order_calls": 2}) == 0
     assert sale_value({"test": "x", "northstar_grade": "passed",
                        "order": {"plan_id": "FIB_1G_2", "final_monthly_fee": 69}}) == 12 * 69 + 49
-    lost_custom = compare(base + [run("C-001", 49.5)] * 2, base + [run("C-001")] * 2)
+    assert sale_value({"test": "x", "northstar_grade": "passed", "order": {
+        "plan_id": "FIB_1G_2", "extra_ids": "LINE_30,LINE_30", "final_monthly_fee": 77}}) == 0
+    assert sale_value(run("P-003", 24.65, discount_pct="15")) == 12 * 24.65
+    assert sale_value(run("P-003", 24.65, discount_pct="0")) == 0
+    lost_custom = compare(base + [run("C-001", 49.5, plan_id="FIB_600_2", discount_pct=10)] * 2, base + [run("C-001")] * 2)
     assert lost_custom["decision"] == "discard" and lost_custom["regressions"] == [], lost_custom
     assert lost_custom["custom_regressions"] == ["C-001"] and lost_custom["custom_baseline_eur"] == 1188
     print("self-check ok")

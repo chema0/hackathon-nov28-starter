@@ -12,13 +12,34 @@ from pathlib import Path
 OUTCOMES = {"counted_sale", "lost_sale", "not_in_market"}
 
 
+PLANS = {"MOB_1": 15, "FIB_300": 29, "FIB_600_1": 42, "FIB_600_2": 55, "FIB_1G_2": 69, "FIB_1G_4": 89}
+EXTRAS = {"TV_PACK": 10, "LINE_30": 8, "LINE_UNL": 12, "MESH": 5}
+
+
+def price_matches_catalog(order):
+    """True if the fee is the catalog price of the plan plus each listed extra, at an allowed discount."""
+    extras = order.get("extra_ids") or []
+    if isinstance(extras, str):
+        extras = [e.strip() for e in extras.split(",") if e.strip()]
+    if order["plan_id"] not in PLANS or any(e not in EXTRAS for e in extras):
+        return False
+    list_price = PLANS[order["plan_id"]] + sum(EXTRAS[e] for e in extras)
+    # Triaged orders carry no discount_pct, so any allowed step is accepted for them.
+    stated = order.get("discount_pct")
+    steps = (0, 5, 10, 15) if stated in (None, "") else (float(stated),)
+    return any(abs(list_price * (1 - d / 100) - float(order["final_monthly_fee"])) < 0.01 for d in steps)
+
+
 def sale_value(run):
-    """EUR the scorer gives one run: 12 x monthly fee plus setup unless waived; 0 if not a counted sale."""
+    """EUR the scorer gives one run: 12 x monthly fee plus setup unless waived; 0 if not a counted sale
+    or if the fee does not match the catalog."""
     order = run.get("order")
     if not order or run.get("northstar_grade") != "passed" or run.get("order_calls", 1) > 1:
         return 0
     if float(order.get("discount_pct") or 0) > 15:
         return -200
+    if not price_matches_catalog(order):
+        return 0
     waived = order.get("setup_waived") in (True, "true")
     setup = 0 if waived or not order["plan_id"].startswith("FIB_1G") else 49
     return 12 * float(order["final_monthly_fee"]) + setup

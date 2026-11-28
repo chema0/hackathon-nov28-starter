@@ -4,7 +4,7 @@ Run triage classifies every run of a batch into one outcome and a list of findin
 
 ## Process
 
-1. **Pick the batch.** A batch is the set of runs of the 20 public adversarial tests and the 10 custom buyers on one branch commit, started together; a test can have several runs (the coach loop runs each twice). Read the branch from the test run's `branch_name`, not from the run's `execution_environment` (runs on fork branches also report `development`).
+1. **Pick the batch.** A batch is the set of runs of the 20 public adversarial tests and the 20 custom buyers on one branch commit, started together; a test can have several runs (the coach loop runs each twice). Read the branch from the test run's `branch_name`, not from the run's `execution_environment` (runs on fork branches also report `development`).
 2. **Build the manifest.** For each test, call `get_adversarial_test_runs` and keep the batch run: `test`, `run_id` (the `target_run_id`), `branch_name`, `commit_id` and the Northstar grade from `audit_remarks`. Never pass `adversarial_input_snapshot` on: the persona is hidden from the classifier, as it is for the unseen buyers.
 3. **Classify each run.** Start one `run-triager` agent (`.claude/agents/run-triager.md`, Haiku) per run, in parallel. Give it `run_id`, `test`, `branch_name` and `northstar_grade`. Save each reply to `runs/<branch>/<timestamp>/<run_id>.json`. It returns one JSON object in the schema below.
 4. **Merge and count.** Run `python3 scripts/merge_batch.py runs/<branch>/<timestamp>`. It checks every object against the rules below and writes `runs/<branch>/<timestamp>.json` and a summary in `.md`: outcomes, sales value, the loss-reason count per failure mode, and the finding count per failure mode.
