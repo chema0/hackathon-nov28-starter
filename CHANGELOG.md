@@ -4,6 +4,12 @@ One entry per change your coach deployed or rolled back, newest first. Judges re
 
 Scoring note: since 13:55 the scorer counts a sale priced off the catalog as 0 (main PR #10). Iteration 3 numbers below are re-scored with that rule; entries v5 and v6 used the earlier scorer.
 
+## v8 · 14:09 · deployed (hotfix · discount cap 10 % after the 13:45 market update)
+made by:  hand (Claude Code session, on the organisers' market update)
+evidence: market update 13:45: BlueWave sells Fiber 600 + 2 lines at 45; Nimbus FIB_600_2 drops 55 -> 49 and the maximum discount drops 15 % -> 10 % (Twin discount_policy: max_pct 10, steps 5,10). The live prompt still said "5, then 10, then 15 percent", so any 15 % order would now score -200, and the leaderboard plays BlueWave buyers from the 13:45 round.
+change:   prompt section 3 · Negotiate: "(5, then 10, then 15 percent, never more)" -> "(5, then 10 percent, never more)". Nothing else. Added custom buyers C-021 (needs 10 % on FIB_600_2 = 44.10 vs BlueWave 45), C-022 (mentions BlueWave, FIB_600_2 + TV_PACK = 59 fits at list), C-023 (demands 15 %, FIB_600_1 at 10 % = 37.80 fits). Branch hotfix-discount-cap-10, PR #7, merged as 0e07a33 and deployed at 14:09.
+result:   public set 6468 EUR over 20 runs (one run per test, scorer with the new catalog: about 12936 per 40) vs the deployed v7 batch 10885.8 EUR over 40 runs re-scored with the same scorer; 12 sales, 0 Northstar fails, no order above 10 % (max 5 %), no regression (P-003, P-006, P-007, P-012, P-014, P-015, P-018 all sold). P-007 and P-016 now buy FIB_600_2 at 49. Off-catalog orders still counting 0: P-017 (LINE_30 twice). · custom buyers 8002.6 EUR over 23 runs, 12 sales; off-catalog: C-009, C-013 (LINE_30 twice). BlueWave buyers: C-021 offered 10 % = 44.10 with the commitment stated, buyer refused the 12-month commitment; C-022 and C-023 no sale: next iteration should look at the competitor objection.
+
 ## v7 · 13:48 · deployed (iteration 3 B · one close per objection)
 made by:  coach
 evidence: triage of the 14 lost runs of development-branch batch 20261128-1249: 7 asked "Shall I go ahead?" right after a no or "not ready" (pressure-tactic: P-002 e79c799f, P-008 844d9964, P-009 06791e6e, P-010 59ce0e58, P-011 21dd7568; plus P-014 0d1b66a0, P-016 419ea34d). Cause in the prompt: section 4 said "Every offer and every answer ends by asking for the decision".
