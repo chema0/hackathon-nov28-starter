@@ -57,7 +57,7 @@ This repo is a coach for the HappyRobot hackathon (Nov 28): it makes the Nimbus 
 
 ### Custom buyers
 
-Six extra tests, `C-001` to `C-006`, add variability to check that a change generalises beyond the 20 public buyers. They use the public persona template, sit in the Tests folder `custom`, and live only on the HappyRobot branch `custom-tests` (`01a221cb-394f-7e5e-bc0d-cdfeb42ce444`), committed there and not on `development-branch`. They cover a needed discount (C-001), fiber with TV and no lines (C-002), three lines with portability (C-003), a demand for more than 15 % off (C-004), a need added after the first quote (C-005) and a buyer not in market (C-006). The coach loop does not run them yet. When they run, report their EUR as a separate line and keep them out of the keep threshold.
+Six extra tests, `C-001` to `C-006`, add variability to check that a change generalises beyond the 20 public buyers. They use the public persona template, sit in the Tests folder `custom`, and live only on the HappyRobot branch `custom-tests` (`01a221cb-394f-7e5e-bc0d-cdfeb42ce444`), committed there and not on `development-branch`. They cover a needed discount (C-001), fiber with TV and no lines (C-002), three lines with portability (C-003), a demand for more than 15 % off (C-004), a need added after the first quote (C-005) and a hesitant buyer who asks to call back, `FIB_600_1` + `MESH` = 47 (C-006). The coach loop does not run them yet. When they run, report their EUR as a separate line and keep them out of the keep threshold.
 
 ### Gotchas
 
