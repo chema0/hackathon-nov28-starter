@@ -2,6 +2,13 @@
 
 One block per coach-loop iteration, newest first. Format and rules: `.claude/skills/coach-loop/SKILL.md`. Each tested change also gets an entry in `CHANGELOG.md`.
 
+## Hotfix · 14:09 (outside the loop, market update)
+- trigger: organisers' market update 13:45: FIB_600_2 55 -> 49, maximum discount 15 % -> 10 % (above 10 % costs -200), BlueWave buyers on the leaderboard from 13:45; workflow changes now allowed under 4 conditions.
+- change: prompt discount ladder "5, then 10, then 15 percent" -> "5, then 10 percent"; custom buyers C-021 to C-023 (BlueWave objection) added on the same branch.
+- tested: hotfix-discount-cap-10, 43 runs (20 public + 23 custom, once each): public 6468 EUR, 12/20 sales; custom 8002.6 EUR, 12/23; 0 Northstar fails; max discount 5 %; no regression vs the v7 batch 20261128-1326.
+- decision: merged PR #7 as 0e07a33 and deployed 14:09, because the old prompt could now earn -200 per sale and the fix showed no regression.
+- next: scorer and docs updated on git branch chore/market-update-bluewave (FIB_600_2 49, cap 10 %, 23 custom buyers, 86 runs per batch); new baseline = development-branch 0e07a33; BlueWave buyers C-021 to C-023 sold 0/3: the competitor objection is the next direction.
+
 ## Iteration 3 · 13:21
 - baseline: development-branch 01a221e2 (v3 + P3 + gpt-6.1-terra), batch 20261128-1249: 19/40, 10212 EUR with the catalog-checked scorer (22/40, 12818 EUR with the old one); the 14 lost runs triaged: weak-objection-handling 10, gave-up-early 2, unsupported-claim 1, plan-misfit 1. Root causes found in the prompt text: section 3 told the agent to say "no commitment so they can leave if it doesn't deliver"; section 4 told it that "every answer ends by asking for the decision". Also price_quote charges a repeated extra once (P-009 55 vs 63, P-002 87 vs 95, P-017 77 vs 85).
 - proposals (human-chosen directions, edits from change-proposer and the live prompt): A objection routine; B one close per objection; C P2 rebased. Dropped: a third honest-gap variant (P1/P1b failed twice), question stacking (0 EUR).
