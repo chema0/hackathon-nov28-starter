@@ -6,6 +6,41 @@
 
 You get a sales agent that sells badly. Build a coach with Claude that makes it sell more, on its own: it runs the tests, reads the lost calls, finds out why, changes the agent and checks that the change really helped.
 
+## Team 04 · how to run the coach
+
+The coach is a Claude Code project: a skill that runs the loop, three subagents and two scoring scripts. It improves the Nimbus sales agent in our HappyRobot org through the HappyRobot MCP.
+
+**Run it**
+
+1. Connect Claude Code to HappyRobot (EU) and sign in with `/mcp`:
+   `claude mcp add --transport http happyrobot https://mcp.platform.eu.happyrobot.ai/prisma/mcp`
+2. Start Claude Code in this repo: `claude`, or `scripts/claude-api.sh` to bill the `ANTHROPIC_API_KEY` in `.env`.
+3. Type `/coach-loop`.
+
+**What one iteration does**
+
+1. Measures `development-branch`: 20 public buyers and 23 custom buyers, twice each. `run-triager` classifies every run, `scripts/merge_batch.py` merges the batch.
+2. `change-proposer` reads the triaged batch, the prompt, `CHANGELOG.md` and `coach/LOG.md`, and returns 2 or 3 alternative changes ranked by EUR at stake.
+3. Each proposal goes alone on its own fork branch and runs the same tests. `order-reader` reads the orders, `scripts/compare_batches.py` decides `keep`, `mixed` or `discard`.
+4. Keep means at least 5 % more counted-sales EUR and no regression: the coach merges it with a pull request and deploys. Anything else is discarded.
+5. Every tested change is logged in `CHANGELOG.md` and `coach/LOG.md`.
+
+**Where things are**
+
+| File | What |
+|---|---|
+| `.claude/skills/coach-loop/SKILL.md` | The loop: procedure and decision rules |
+| `.claude/agents/` | `change-proposer`, `run-triager`, `order-reader` |
+| `scripts/` | `merge_batch.py`, `compare_batches.py` (`--self-check` tests it), `claude-api.sh` |
+| `CLAUDE.md` | Org ids, hard rules, decisions, gotchas |
+| `GLOSSARY.md`, `docs/run-triage.md` | Terms and the run-triage taxonomy |
+| `CHANGELOG.md` | One entry per deployed or rolled-back change. Entries marked `made by: hand` were made in a Claude Code session outside the loop |
+| `coach/LOG.md` | One block per loop iteration |
+
+The rest of this file is the organizers' starter guide.
+
+---
+
 > DRAFT · Practical info (agenda, address, WhatsApp) still to merge from the organizers.
 
 ---
