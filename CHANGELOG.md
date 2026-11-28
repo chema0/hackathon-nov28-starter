@@ -10,6 +10,12 @@ evidence: scorer branch `zz-scorer-public-20261128-143005` (commit with Iteratio
 change:   prompt section 3, two sentences: say only the old and the new price, never mention the catalog notes or internal wording to the customer; on a plan with a setup fee, the waiver is the first concession for a price or competitor objection
 result:   not tested before the freeze (deployed 15:46, last scorer round decides) · built on top of a teammate's 15:38 merge (competitor price: smallest discount step that beats it), which targets the same 5 BlueWave losses
 
+## Competitor price step · 15:39 · deployed (HappyRobot PR #19)
+made by:  hand (Claude Code session, on the user's request)
+evidence: v8 sold 0 of 3 BlueWave buyers (C-021 to C-023); the prompt told the agent to defend value before any discount, also when the buyer had named a competitor price that the list price does not beat.
+change:   prompt section 3 · Negotiate, one sentence: "If not, first say in one sentence what our plan gives that theirs does not, then ask for the order; use a discount only if they still hold to the other price." -> when the buyer names the competitor's monthly price, skip the value round; with price_quote, offer the smallest step in discount_policy.steps_pct that puts the right plan below that price, never above max_pct, and ask for the order; if max_pct does not beat it, offer the max_pct price once with one concrete reason, and ask for the order. Branch coach-i4-competitor-price, HappyRobot PR #19, merged as 9840d1c and deployed at 15:39.
+result:   custom buyers only, 4 runs: C-023 2/2 sold, FIB_600_1 at 10 % = 37.80, one create_order each, Northstar passed; C-021 0/2: the agent quoted 44.10 at once, the buyer refused the return to 49 after 12 months. Public set not run: merged at the user's explicit request without the 86-run keep check.
+
 ## Iteration 8 · 15:25 · deployed (PR #18, on top of a teammate's model change at 15:24)
 made by:  hand (Claude Code session)
 evidence: in the last three batches, repeating the same question after a no rescued 0 sales (P-002, P-008, P-009, P-011, P-013, P-020), and the agent ended calls without a different offer; P-011 lost twice with the price 1-6 EUR above the buyer's number and no discount step or cheaper combination offered; P-017 sold at 85 (`FIB_1G_2` + `LINE_30` x2) instead of 89 (`FIB_1G_4`)
