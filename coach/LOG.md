@@ -2,6 +2,13 @@
 
 One block per coach-loop iteration, newest first. Format and rules: `.claude/skills/coach-loop/SKILL.md`. Each tested change also gets an entry in `CHANGELOG.md`.
 
+## Iteration 3 · 13:21
+- baseline: development-branch 01a221e2 (v3 + P3 + gpt-6.1-terra), batch 20261128-1249: 22/40, 12818 EUR; the 14 lost runs triaged: weak-objection-handling 10, gave-up-early 2, unsupported-claim 1, plan-misfit 1. Root causes found in the prompt text: section 3 told the agent to say "no commitment so they can leave if it doesn't deliver"; section 4 told it that "every answer ends by asking for the decision". Also price_quote charges a repeated extra once (P-009 55 vs 63, P-002 87 vs 95, P-017 77 vs 85).
+- proposals (human-chosen directions, edits from change-proposer and the live prompt): A objection routine; B one close per objection; C P2 rebased. Dropped: a third honest-gap variant (P1/P1b failed twice), question stacking (0 EUR).
+- tested (60 runs each, 20 public x2 + 10 custom x2): B 15400.8 EUR (+20.2 %, keep, order-reader scored); A about 14395 EUR (about +13 %, grader-text estimate); C about 11836 EUR (about -7 %). Custom: baseline 16 sales, A 16, B 17, C 15.
+- decision: B merged (PR #6) and deployed at 13:48 (deployment 14cd851). The merge was blocked by 10 uncommitted custom tests (C-011 to C-020) on development-branch; committed on development-branch at the user's explicit request (tests only), then merged.
+- next: stack A on the deployed B and test; fix the repeated-extra pricing with a prompt line (pick a plan with enough lines); correct the prompt node id in CLAUDE.md (…6aa9220ddcbf is the prompt; …6aadc3c51d40 is the voice-agent node).
+
 ## Iteration 2 · 12:12
 - baseline: development-branch 01a221ae, 23/40, 14537 EUR, top loss reasons weak-objection-handling (4), unsupported-claim (3), plan-misfit (3), order-without-explicit-yes (2)
 - proposals: P1 admit missing details (unsupported-claim, 4635 EUR); P2 cheaper plan+extra before discount (plan-misfit, 1488 EUR); P3 confirm request is not a yes (order-without-explicit-yes, 1008 EUR); P1b hand-made variant of P1 with the callback only after a refused close

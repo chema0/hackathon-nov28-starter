@@ -2,11 +2,29 @@
 
 One entry per change your coach deployed or rolled back, newest first. Judges read this for the coach-loop mark (25%).
 
-## v6 · 12:12 · pending merge (P3)
+## v7 · 13:48 · deployed (iteration 3 B · one close per objection)
+made by:  coach
+evidence: triage of the 14 lost runs of development-branch batch 20261128-1249: 7 asked "Shall I go ahead?" right after a no or "not ready" (pressure-tactic: P-002 e79c799f, P-008 844d9964, P-009 06791e6e, P-010 59ce0e58, P-011 21dd7568; plus P-014 0d1b66a0, P-016 419ea34d). Cause in the prompt: section 4 said "Every offer and every answer ends by asking for the decision".
+change:   prompt section 4 · Close, first bullet -> "Every offer ends by asking for the decision: many customers will not say yes unless you ask. After a no, a doubt or "not ready", answer it first with a fact or a fitting alternative; never ask for the decision twice in a row without new information in between." P3 unchanged. Branch coach-i3-b-one-close, PR #6, deployment 14cd851.
+result:   public set 12818 -> 15400.8 EUR over 40 runs (gain +20.2 %), 22 -> 25 counted sales, 0 Northstar fails, no regression. First sales on P-002 and P-011. Custom buyers (separate line, from grader text, not order-reader): 16 -> 17 sales, 10303 -> 10573 EUR over 20 runs.
+
+## v7-A · 13:48 · rolled back (iteration 3 A · objection routine)
+made by:  coach
+evidence: 10 of 14 lost runs had weak-objection-handling; 8 used the line "no commitment, so you can leave if it doesn't deliver", which prompt section 3 told the agent to say.
+change:   prompt section 3, doubt bullet: answer with one concrete fact (all-in price, setup fee, 100% fiber, 48 h installation, free portability, no other fees) or a better-fitting quoted plan; never offer to leave it or wait; "no commitment" only as a plain fact. Branch coach-i3-a-objection-routine.
+result:   public set 12720 -> about 14395 EUR over 40 runs (about +13 %, estimated from the Northstar grade text, setup fees excluded; not scored by order-reader), 22 -> 24 sales, no regression. Not merged because B scored higher in the same iteration; candidate to stack on B next.
+
+## v7-C · 13:48 · rolled back (iteration 3 C · P2 rebased)
+made by:  coach
+evidence: P2 measured +8 % in iteration 2 but was never deployed; P-011 and P-016 still lost on price/plan.
+change:   P2 text verbatim (cheaper list-price combination before any discount and after a refused discount) on top of the deployed prompt. Branch coach-i3-c-p2-rebased.
+result:   public set 12720 -> about 11836 EUR over 40 runs (about -7 %, estimated from grader text), 22 -> 21 sales. P2's iteration-2 gain did not repeat on the new prompt and model.
+
+## v6 · 12:18 · deployed (P3, merged with model gpt-6.1-terra via PR #4)
 made by:  coach
 evidence: 2 lost runs to order-without-explicit-yes (P-001 cc521419, P-016 687ec91f): create_order fired after "please confirm once more: the total is €55 per month, correct?"
 change:   prompt section 4 · Close, after "Place the order only after a yes with nothing pending.": a request to confirm the price or contents, a budget figure, or "that covers what we need" is not a yes; confirm in one sentence, ask "Shall I go ahead?" and wait.
-result:   public set 14537 -> 16064.6 EUR over 40 runs (gain +10.5 %), 23 -> 26 counted sales, 0 Northstar fails, no regression. Merge blocked by uncommitted changes on development-branch.
+result:   public set 14537 -> 16064.6 EUR over 40 runs (gain +10.5 %), 23 -> 26 counted sales, 0 Northstar fails, no regression. Merged at 12:18 as PR #4 together with the model change gpt-5.6-luna -> gpt-6.1-terra (that pair was not measured before the merge). Re-measured live at 12:49: 12818 EUR over 40 runs, 22 counted sales.
 
 ## v6-P2 · 12:12 · rolled back (kept for re-test on top of P3)
 made by:  coach
