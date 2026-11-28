@@ -1,4 +1,4 @@
-# CHANGELOG · Team <name>
+# CHANGELOG · Team 04
 
 One entry per change your coach deployed or rolled back, newest first. Judges read this for the coach-loop mark (25%).
 
