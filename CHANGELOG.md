@@ -4,6 +4,12 @@ One entry per change your coach deployed or rolled back, newest first. Judges re
 
 Scoring note: since 13:55 the scorer counts a sale priced off the catalog as 0 (main PR #10). Iteration 3 numbers below are re-scored with that rule; entries v5 and v6 used the earlier scorer.
 
+## Iteration 9 · 15:46 · deployed (PR #20)
+made by:  coach step 0 (scorer check, run by hand in a Claude Code session) + hand edit
+evidence: scorer branch `zz-scorer-public-20261128-143005` (commit with Iterations 6 to 8): 9 counted sales, about 5,567 EUR (14:00 UTC branch: about 4,548) · 9 no-sales read: 5 BlueWave objections answered only by repeating the price (P-002, P-006, P-007, P-008, P-011), 2 product questions hedged (P-013 series, P-020 unlimited calls) · P-007, sold before, lost after the agent said "BlueWave is the competitor named in our promotion note" · P-008 lost on a BlueWave price objection with the 49 EUR setup fee never waived (877 EUR)
+change:   prompt section 3, two sentences: say only the old and the new price, never mention the catalog notes or internal wording to the customer; on a plan with a setup fee, the waiver is the first concession for a price or competitor objection
+result:   not tested before the freeze (deployed 15:46, last scorer round decides) · built on top of a teammate's 15:38 merge (competitor price: smallest discount step that beats it), which targets the same 5 BlueWave losses
+
 ## Iteration 8 · 15:25 · deployed (PR #18, on top of a teammate's model change at 15:24)
 made by:  hand (Claude Code session)
 evidence: in the last three batches, repeating the same question after a no rescued 0 sales (P-002, P-008, P-009, P-011, P-013, P-020), and the agent ended calls without a different offer; P-011 lost twice with the price 1-6 EUR above the buyer's number and no discount step or cheaper combination offered; P-017 sold at 85 (`FIB_1G_2` + `LINE_30` x2) instead of 89 (`FIB_1G_4`)
