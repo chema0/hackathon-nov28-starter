@@ -84,6 +84,7 @@ One object per run:
   "test": "P-013",
   "branch_name": "my-fork-branch",
   "northstar_grade": "passed",
+  "order_calls": 1,
   "order": {"plan_id": "FIB_1G_2", "extra_ids": "TV_PACK", "final_monthly_fee": 79, "setup_waived": false},
   "outcome": "lost_sale",
   "loss_reason": {"failure_mode": "plan-misfit", "fitting_plan": "FIB_600_2 + TV_PACK = 59 <= 60"},
@@ -94,4 +95,4 @@ One object per run:
 }
 ```
 
-`order` is `null` when no `create_order` was called. `loss_reason` is `null` unless the outcome is `lost_sale`, and its `failure_mode` must appear in `findings`.
+`order_calls` is the number of `create_order` calls; two or more count 0 in the scorer. `order` is the arguments of the last call, or `null` when no `create_order` was called. `loss_reason` is `null` unless the outcome is `lost_sale`, and its `failure_mode` must appear in `findings`.

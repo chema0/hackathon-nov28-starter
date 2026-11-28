@@ -41,7 +41,7 @@ Starting this skill is the user's approval for these actions, and only these: cr
 
 ## One iteration
 
-1. **Baseline.** Use the last triaged batch of `development-branch` if its `commit_id` is still the branch's last commit. Otherwise run and triage a new batch on `development-branch`.
+1. **Baseline.** Use the last triaged batch of `development-branch` if its `commit_id` is still the branch's last commit and the catalog in `scripts/merge_batch.py` (`PLANS`, `EXTRAS`, `MAX_DISCOUNT`) has not changed since that batch. A catalog change in the Twin makes no commit. Otherwise run and triage a new batch on `development-branch`.
 2. **Propose.** Start one `change-proposer` agent with `batch` (the baseline path without extension) and `branch_id` of `development-branch`. Save its reply to `<baseline>.proposals.md`.
 3. **Apply.** For each proposal `Pk`: `create_branch` from `development-branch`, named `coach-i<n>-p<k>-<short-slug>`. Apply the proposal's `apply` block with the named tool on that branch (`target` `{"type": "branch", ...}`). Read the result back with `get_prompt_editing_context` and check that the change is there and nothing else changed. `commit_branch` with the proposal title as the message.
 4. **Test.** Run and score a batch on every proposal branch, all branches in parallel.

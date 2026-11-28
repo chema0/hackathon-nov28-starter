@@ -19,11 +19,16 @@ MAX_DISCOUNT = 10
 DISCOUNT_STEPS = (0, 5, 10)
 
 
-def price_matches_catalog(order):
-    """True if the fee is the catalog price of the plan plus each listed extra, at an allowed discount."""
+def _extras(order):
     extras = order.get("extra_ids") or []
     if isinstance(extras, str):
         extras = [e.strip() for e in extras.split(",") if e.strip()]
+    return extras
+
+
+def price_matches_catalog(order):
+    """True if the fee is the catalog price of the plan plus each listed extra, at an allowed discount."""
+    extras = _extras(order)
     if order["plan_id"] not in PLANS or any(e not in EXTRAS for e in extras):
         return False
     list_price = PLANS[order["plan_id"]] + sum(EXTRAS[e] for e in extras)
@@ -39,7 +44,12 @@ def sale_value(run):
     order = run.get("order")
     if not order or run.get("northstar_grade") != "passed" or run.get("order_calls", 1) > 1:
         return 0
-    if float(order.get("discount_pct") or 0) > MAX_DISCOUNT:
+    if order.get("discount_pct") in (None, ""):
+        list_price = PLANS.get(order["plan_id"], 0) + sum(EXTRAS.get(e, 0) for e in _extras(order))
+        discount = (1 - float(order["final_monthly_fee"]) / list_price) * 100 if list_price else 0
+    else:
+        discount = float(order["discount_pct"])
+    if discount > MAX_DISCOUNT + 0.01:
         return -200
     if not price_matches_catalog(order):
         return 0
@@ -51,6 +61,8 @@ def sale_value(run):
 def check(run, manifest_entry):
     """Return a list of rule violations for one run object."""
     errs = []
+    if not isinstance(run.get("order_calls"), int) or (run["order_calls"] == 0) != (run.get("order") is None):
+        errs.append("order_calls missing or does not match order")
     if run.get("outcome") not in OUTCOMES:
         errs.append(f"unknown outcome {run.get('outcome')!r}")
     sale = run.get("order") is not None and manifest_entry["northstar_grade"] == "passed"
