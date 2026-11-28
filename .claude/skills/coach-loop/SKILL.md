@@ -17,14 +17,14 @@ Starting this skill is the user's approval for these actions, and only these: cr
 | `development-branch` id | `01a21e9a-e4f3-7317-b677-83279badcd77` |
 | Agent prompt node | `01a21e9a-e55b-7cd3-b976-6aadc3c51d40` |
 | Authoring mode | Classic |
-| Runs per test per branch | 2 (20 public tests and 10 custom buyers, so 60 runs per batch) |
+| Runs per test per branch | 2 (20 public tests and 20 custom buyers, so 80 runs per batch) |
 | Keep threshold | gain of 5 % or more in counted-sales EUR, and no regression |
 | Stop | at 15:45, after 2 iterations in a row with no kept change, or when the user says stop |
 
 ## Setup, once per session
 
 1. `start_authoring_session` with `mode` `classic`. Pass its `authoring_session_id` on every HappyRobot call that accepts it.
-2. `get_adversarial_tests` with `useCaseId` and `branchId` of `development-branch`. Keep the 20 public tests (`P-001` to `P-020`) and the 10 custom buyers (`C-001` to `C-010`, folder `custom`): their `testId` and name. Ignore other tests the team added.
+2. `get_adversarial_tests` with `useCaseId` and `branchId` of `development-branch`. Keep the 20 public tests (`P-001` to `P-020`) and the 20 custom buyers (`C-001` to `C-020`, folder `custom`): their `testId` and name. Ignore other tests the team added.
 3. `get_deployment_targets`: keep the id of the target for the `development` environment.
 4. Read the last block of `coach/LOG.md` to continue the iteration count.
 
@@ -57,13 +57,13 @@ Starting this skill is the user's approval for these actions, and only these: cr
 
 ## Log
 
-`CHANGELOG.md` (judges read it): one entry per tested proposal, newest first, in its template. Use `deployed` for the merged one and `rolled back` for every other, with `made by: coach`. `evidence` is the proposal's evidence line. `change` is the exact edit. `result` is `public set <baseline_eur> -> <proposal_eur> EUR over 40 runs (gain x %)`, plus the regressions, then `· custom buyers <custom_baseline_eur> -> <custom_proposal_eur> EUR over 20 runs`, plus the custom regressions.
+`CHANGELOG.md` (judges read it): one entry per tested proposal, newest first, in its template. Use `deployed` for the merged one and `rolled back` for every other, with `made by: coach`. `evidence` is the proposal's evidence line. `change` is the exact edit. `result` is `public set <baseline_eur> -> <proposal_eur> EUR over 40 runs (gain x %)`, plus the regressions, then `· custom buyers <custom_baseline_eur> -> <custom_proposal_eur> EUR over 40 runs`, plus the custom regressions.
 
 `coach/LOG.md` (the team's step log): one block per iteration, newest first:
 
 ```
 ## Iteration <n> · <HH:MM>
-- baseline: <branch> <commit8>, public <counted sales>/40 <EUR> EUR, custom <counted sales>/20 <EUR> EUR, top loss reasons <mode (n)>, ...
+- baseline: <branch> <commit8>, public <counted sales>/40 <EUR> EUR, custom <counted sales>/40 <EUR> EUR, top loss reasons <mode (n)>, ...
 - proposals: P1 <title> (<mode>, <EUR at stake>); P2 ...; P3 ...
 - tested: P1 <branch> <EUR> (<gain>, <decision>, custom <EUR>); P2 ...; P3 ...
 - decision: <merged Pk as commit8 and deployed | showed mixed Pk to the user: answer | discarded all>, because <reason>
