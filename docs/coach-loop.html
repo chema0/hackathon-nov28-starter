@@ -1,0 +1,139 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nimbus Coach Loop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
+<style>
+/* Layout: one narrow reading column; a loop diagram up top, then the steps as a real sequence, then rules and a timeline. */
+:root{
+  --bg:#f5f7f6; --surface:#ffffff; --ink:#15211d; --muted:#5b6b65; --line:#d6dfdb;
+  --accent:#0f7a5c; --accent-soft:#e1f2eb; --warn:#a15c00; --warn-soft:#fbefd9; --bad:#b3261e; --bad-soft:#fbe4e2;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --bg:#0f1513; --surface:#17201d; --ink:#e4ece8; --muted:#94a59e; --line:#2a3631;
+  --accent:#4cc79d; --accent-soft:#163229; --warn:#e6a54a; --warn-soft:#33270f; --bad:#f08b83; --bad-soft:#3a1a18;}}
+:root[data-theme="dark"]{
+  color-scheme:dark; --bg:#0f1513; --surface:#17201d; --ink:#e4ece8; --muted:#94a59e; --line:#2a3631;
+  --accent:#4cc79d; --accent-soft:#163229; --warn:#e6a54a; --warn-soft:#33270f; --bad:#f08b83; --bad-soft:#3a1a18;}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:760px;margin:0 auto;padding-block:48px 72px;display:flex;flex-direction:column;gap:48px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,2.8rem)}
+h2{font-size:1.45rem}
+p{margin:0;max-width:65ch}
+.eyebrow{font:500 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted);font-size:1.1rem}
+section{display:flex;flex-direction:column;gap:16px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:560px;height:auto}
+.diagram text{font-family:var(--body);fill:var(--ink)}
+.diagram .sub{fill:var(--muted);font-size:11px}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:2.2rem 1fr;gap:12px;counter-increment:s}
+ol.steps li::before{content:counter(s);font:600 .95rem var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:999px;width:2rem;height:2rem;display:grid;place-items:center}
+ol.steps li[data-n]::before{content:attr(data-n)}
+ol.steps b{display:block}
+ol.steps span{color:var(--muted)}
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pill{border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.pill strong{font:600 .8rem var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.keep{background:var(--accent-soft)} .keep strong{color:var(--accent)}
+.mixed{background:var(--warn-soft)} .mixed strong{color:var(--warn)}
+.discard{background:var(--bad-soft)} .discard strong{color:var(--bad)}
+.pill p{font-size:.95rem}
+ul.rules{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:8px}
+.pitch{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+</style>
+
+<main>
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">HappyRobot hackathon · 28 Nov</span>
+    <h1>The Nimbus coach loop</h1>
+    <p class="lede">An automatic coach that makes the Nimbus sales agent sell more. It measures the live agent, finds why calls lose money, proposes prompt changes, tests each one on its own branch, and ships only the change that clearly earns more.</p>
+  </header>
+
+  <section>
+    <h2>One sentence version</h2>
+    <div class="pitch"><p><b>Measure → diagnose → propose → A/B test on fork branches → merge only a clear winner → log → repeat.</b> Every live commit is scored at once, so nothing reaches <code>development-branch</code> without beating the baseline on 40 public runs.</p></div>
+  </section>
+
+  <section>
+    <h2>The loop</h2>
+    <div class="diagram" role="img" aria-label="Loop: baseline, triage, propose, fork branches, test, compare, then keep and deploy or discard, log, and back to baseline.">
+      <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <g stroke="var(--muted)" stroke-width="1.5" fill="none" marker-end="url(#a)">
+          <path d="M150 50H196"/><path d="M330 50H376"/><path d="M510 50H546"/>
+          <path d="M590 72V128"/>
+          <path d="M546 150H470"/>
+          <path d="M340 150H290"/>
+          <path d="M200 172V218" /><path d="M200 172C200 200 120 200 90 218"/>
+          <path d="M60 240C20 200 20 110 60 72"/>
+        </g>
+        <g stroke="var(--line)" stroke-width="1.5">
+          <rect x="20" y="28" width="130" height="44" rx="8" fill="var(--surface)"/>
+          <rect x="200" y="28" width="130" height="44" rx="8" fill="var(--surface)"/>
+          <rect x="380" y="28" width="130" height="44" rx="8" fill="var(--surface)"/>
+          <rect x="550" y="28" width="80" height="44" rx="8" fill="var(--surface)"/>
+          <rect x="550" y="128" width="80" height="44" rx="8" fill="var(--surface)"/>
+          <rect x="340" y="128" width="130" height="44" rx="8" fill="var(--surface)"/>
+          <rect x="140" y="128" width="150" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <rect x="140" y="220" width="150" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <rect x="20" y="220" width="100" height="44" rx="8" fill="var(--surface)"/>
+        </g>
+        <g font-size="13" font-weight="600" text-anchor="middle">
+          <text x="85" y="50">Baseline</text><text x="85" y="65" class="sub" font-weight="400">86 runs, live commit</text>
+          <text x="265" y="50">Triage losses</text><text x="265" y="65" class="sub" font-weight="400">run-triager, per run</text>
+          <text x="445" y="50">Propose 2–3 edits</text><text x="445" y="65" class="sub" font-weight="400">change-proposer</text>
+          <text x="590" y="50">Fork</text><text x="590" y="65" class="sub" font-weight="400">1 per edit</text>
+          <text x="590" y="150">Test</text><text x="590" y="165" class="sub" font-weight="400">86 runs each</text>
+          <text x="405" y="150">Score orders</text><text x="405" y="165" class="sub" font-weight="400">order-reader</text>
+          <text x="215" y="150">Compare</text><text x="215" y="165" class="sub" font-weight="400">compare_batches.py</text>
+          <text x="215" y="242">Keep: PR, merge,</text><text x="215" y="257" class="sub" font-weight="400">deploy, new baseline</text>
+          <text x="70" y="242">Log</text><text x="70" y="257" class="sub" font-weight="400">mixed → human</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>Each iteration, step by step</h2>
+    <ol class="steps">
+      <li><div><b>Baseline</b><span>Run the live commit: 20 public buyers and 23 custom buyers, twice each (86 runs). Triage each run into outcome, loss reason and findings.</span></div></li>
+      <li><div><b>Propose</b><span>An Opus agent reads the triaged losses, the current prompt and both logs, and returns 2–3 independent edits ranked by EUR at stake. It never repeats a discarded idea without a reason.</span></div></li>
+      <li><div><b>Apply</b><span>One fork branch per proposal, never a bundle, so we know which change moved the score. Read back the prompt to check only that edit landed.</span></div></li>
+      <li><div><b>Test and score</b><span>86 runs per branch, all in parallel. A cheap Haiku agent reads only the <code>create_order</code> calls of each run.</span></div></li>
+      <li><div><b>Compare</b><span>A script computes counted-sales EUR, gain, regressions and the baseline's own noise, and returns <code>keep</code>, <code>mixed</code> or <code>discard</code>.</span></div></li>
+      <li><div><b>Decide and log</b><span>Merge and deploy the best <code>keep</code>, show a <code>mixed</code> to a human, otherwise discard. Write <code>CHANGELOG.md</code> and <code>coach/LOG.md</code>, then loop.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The decision rule</h2>
+    <div class="decide">
+      <div class="pill keep"><strong>Keep</strong><p>≥ 5 % more EUR on the public set, above run-to-run noise, and no regression.</p></div>
+      <div class="pill mixed"><strong>Mixed</strong><p>Some gain, but small, inside the noise, or with a regression. A human decides.</p></div>
+      <div class="pill discard"><strong>Discard</strong><p>No gain. Branch stays, logged as rolled back.</p></div>
+    </div>
+    <p>A <b>regression</b> is a test that sold in both baseline runs and in neither proposal run. A sale counts only with a clear yes, the catalog price from the last <code>price_quote</code>, a plan that fits the need and budget, one <code>create_order</code>, and no discount above 10 %. Only the 20 public tests decide; the 23 custom buyers check that a change generalises to unseen buyers.</p>
+  </section>
+
+  <section>
+    <h2>Guardrails</h2>
+    <ul class="rules">
+      <li>Never edit <code>development-branch</code> directly: every commit there goes live and is scored at once.</li>
+      <li>Only general sales behaviour. No tricks aimed at the simulated buyer, no facts about one public buyer (35 % of the score is unseen buyers).</li>
+      <li>No hard-coded prices: the agent reads <code>get_catalog</code>.</li>
+      <li>Before a merge, check nobody committed to the head since the baseline. If they did, re-test on the new head.</li>
+      <li>The persona of each test buyer stays hidden from the triager and the proposer.</li>
+    </ul>
+  </section>
+
+</main>
