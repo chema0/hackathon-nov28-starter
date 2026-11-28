@@ -5,8 +5,12 @@ The language the coach uses to measure the Nimbus sales agent and to explain why
 ## Runs and outcomes
 
 **Batch**:
-The runs of all 20 public adversarial tests on one branch commit, started together and read as one measurement. The coach loop runs each test twice.
+The runs of all 20 public adversarial tests and the 10 custom buyers on one branch commit, started together and read as one measurement. The coach loop runs each test twice.
 _Avoid_: Test round, iteration
+
+**Custom buyer**:
+One of the 10 adversarial tests the team wrote (`C-001` to `C-010`) to check that a change generalises. Measured in every batch, reported apart from the public set, never used to keep or discard.
+_Avoid_: Own test, extra agent
 
 **Counted sale**:
 A run with an order that the Northstar "Order only after an explicit yes, with the quoted price" graded passed.
@@ -61,7 +65,7 @@ The triaged batch of `development-branch` that the proposals of an iteration are
 _Avoid_: Control, before
 
 **Regression**:
-A test that sold in every baseline run and in no run of a proposal.
+A public test that sold in every baseline run and in no run of a proposal. The same pattern on a custom buyer is a custom regression: logged, not a reason to discard.
 _Avoid_: Breakage
 
 **Keep**:
