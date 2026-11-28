@@ -66,4 +66,5 @@ Ten extra tests, `C-001` to `C-010`, add variability to check that a change gene
 - The Twin `orders` table has `run_id` empty: read orders from the run transcript (`view_run` `action: node` on the agent node).
 - A subagent cannot start other subagents. Anything that fans out to `run-triager` or `order-reader` runs in the main session.
 - The Northstar grading is not consistent on conditional yeses (it failed P-006 but passed P-007, P-015, P-017 with the same pattern). Measure twice before you trust a change.
+- `price_quote` charges a repeated extra only once: `LINE_30,LINE_30` costs 8, not 16. The scorer re-prices with the real catalog, so that order counts 0. Seen with `gpt-6.1-terra` in P-017 and C-009. See `docs/model-benchmark.md`.
 - Known triage false positives: "100% fiber" flagged as `unsupported-claim` (the prompt supports it). `change-proposer` checks findings against the prompt and ignores these.
