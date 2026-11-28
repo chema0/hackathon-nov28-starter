@@ -80,7 +80,7 @@ One object per run:
 {
   "run_id": "uuid",
   "test": "P-013",
-  "branch_name": "coach-v2-closer",
+  "branch_name": "my-fork-branch",
   "northstar_grade": "passed",
   "order": {"plan_id": "FIB_1G_2", "extra_ids": "TV_PACK", "final_monthly_fee": 79, "setup_waived": false},
   "outcome": "lost_sale",
