@@ -63,6 +63,9 @@ Twenty-three extra tests, `C-001` to `C-023`, add variability to check that a ch
 
 ### Gotchas
 
+- Our tests are not what the leaderboard scores. Staff score on `zz-scorer-public-<UTC time>` branches forked from the deployed commit, with their own copy of the public buyers (BlueWave objection since 13:45). On 28 Nov at 15:00 our own runs of the live commit sold 12 of 20 and the scorer branch sold 9. Read those branches (read-only) before trusting a baseline: `/coach-loop` step 0.
+- Two batches of the same commit differ a lot (7,259 and 9,132 EUR on v3; 12 to 15 sales). `compare_batches.py` reports `baseline_noise` and keeps a change only above it.
+
 - A run's branch is the `branch_name` field of `get_adversarial_test_runs`, not `execution_environment` (fork-branch runs also report `development`). The same call gives `target_run_id`, `commit_id` and the Northstar grade in `audit_remarks`. `view_run` does not show the grade.
 - `adversarial_input_snapshot` is the hidden buyer persona. Never pass it to a classifier or proposer.
 - The Twin `orders` table has `run_id` empty: read orders from the run transcript (`view_run` `action: node` on the agent node).

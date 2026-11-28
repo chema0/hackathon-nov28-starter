@@ -2,6 +2,12 @@
 
 One block per coach-loop iteration, newest first. Format and rules: `.claude/skills/coach-loop/SKILL.md`. Each tested change also gets an entry in `CHANGELOG.md`.
 
+## Coach review · 15:45 (outside the loop)
+- trigger: leaderboard 15:07 showed Team 04 last (3,720 EUR, 8 orders) while our own batches of the same commit sold 12 of 20.
+- found: (1) the loop measured only our own tests; the leaderboard is scored on `zz-scorer-public-*` branches with the scorer's buyers, who raise the BlueWave objection since 13:45, and the loop never read them; (2) a 5 % keep threshold sits inside run-to-run noise: batches of one commit differed by up to 26 %; (3) teammates committed on `development-branch` between a baseline and a merge (model change 15:24), so a kept comparison could be stale.
+- change: `/coach-loop` step 0 reads the newest scorer branch of the live commit (read-only) and uses it as evidence when it sells 3 or more tests fewer than our baseline; `compare_batches.py` reports `baseline_noise` and keeps only above it (`--self-check` covers it); step 6 checks the head of `development-branch` before merging.
+- not tested in a loop run: the org froze at 16:00. Reading the scorer branches by hand at 15:10 is what found the "I can't confirm" losses fixed in Iteration 6 (leaderboard 3,720 -> 5,616 EUR at 15:32).
+
 ## Hotfix · 14:09 (outside the loop, market update)
 - trigger: organisers' market update 13:45: FIB_600_2 55 -> 49, maximum discount 15 % -> 10 % (above 10 % costs -200), BlueWave buyers on the leaderboard from 13:45; workflow changes now allowed under 4 conditions.
 - change: prompt discount ladder "5, then 10, then 15 percent" -> "5, then 10 percent"; custom buyers C-021 to C-023 (BlueWave objection) added on the same branch.
