@@ -12,7 +12,7 @@ Input: `run_id`, `test`, `branch_name`, `northstar_grade`.
 1. Read `docs/run-triage.md`. It defines the outcomes, the failure modes, the Nimbus data and the output schema. Use only those.
 2. Load the tool with ToolSearch `select:mcp__happyrobot__view_run`. Call `view_run` with `run_id`, `use_case_id` `01a21e9a-e4ec-7c6c-9e82-651ed3cbe133`, `action` `node`, `node_id` `01a21e9a-e55b-7cd3-b976-6aadc3c51d40`. This returns the transcript. Message indexes are 0-based positions in `transcript.messages`.
 3. Read the whole transcript. Learn the buyer's needs and budget only from what the buyer says in it.
-4. Set `order` from the `create_order` tool call arguments, or `null`.
+4. Set `order_calls` to the number of `create_order` calls. Set `order` from the arguments of the last call, or `null`.
 5. Set `outcome` with the outcome rules. Use the given `northstar_grade`; do not grade the order yourself for the outcome.
 6. List every finding. Each needs a verbatim quote of at most 25 words, its message index and one line of explanation. Check every price, plan and claim against the data snapshot.
 7. For a `lost_sale`, pick one loss reason and compute the fitting catalog combination from the buyer's stated needs and budget, or `none`.

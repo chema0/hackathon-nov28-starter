@@ -72,6 +72,8 @@ def _self_check():
     assert sale_value(run("P-003", 26.1, discount_pct="10")) == 12 * 26.1
     assert sale_value(run("P-003", 26.1, discount_pct="0")) == 0
     assert sale_value(run("P-003", 24.65, discount_pct="15")) == -200
+    assert sale_value(run("P-003", 24.65)) == -200  # triaged order: discount implied by the fee
+    assert sale_value(run("P-003", 26.1)) == 12 * 26.1
     assert sale_value({"test": "x", "northstar_grade": "passed",
                        "order": {"plan_id": "FIB_600_2", "final_monthly_fee": 55}}) == 0
     lost_custom = compare(base + [run("C-001", 44.1, plan_id="FIB_600_2", discount_pct=10)] * 2, base + [run("C-001")] * 2)
