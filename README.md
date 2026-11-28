@@ -130,6 +130,34 @@ A good coach:
 
 A starting point for your coach's instructions is in [coach/CLAUDE.md](coach/CLAUDE.md): copy it to your repo and make it yours.
 
+### This repo's coach loop
+
+Start it in Claude Code with `/coach-loop`. The full procedure is in [.claude/skills/coach-loop/SKILL.md](.claude/skills/coach-loop/SKILL.md). Each batch is 86 runs: the 20 public tests and the 23 custom buyers, twice each. Only the public tests decide keep or discard. The custom buyers are logged apart.
+
+```mermaid
+flowchart TD
+    S["Setup: authoring session (classic), list P- and C- tests, development target, last block of coach/LOG.md"] --> B
+    B{"Last triaged batch matches the last commit of development-branch and the catalog?"}
+    B -->|yes| PR
+    B -->|no| RB["Run a batch on development-branch, triage each run with run-triager, merge_batch.py"]
+    RB --> PR
+    PR["change-proposer: 2-3 independent proposals, ranked by EUR at stake"]
+    PR --> AP["One fork branch per proposal: apply the edit, read it back, commit"]
+    AP --> T["Run a batch on each fork branch in parallel, score each run with order-reader"]
+    T --> C["compare_batches.py: each branch vs the baseline"]
+    C --> D{Decision}
+    D -->|"keep: gain 5 % or more, no regression"| M["Best keep: pull request, approve, merge and deploy in one step, check the deployed commit, triage it as the new baseline"]
+    D -->|"mixed only"| H["Show the best mixed result to a human, merge only on yes"]
+    D -->|"discard"| X["Leave the branches, nothing live changes"]
+    M --> L
+    H --> L
+    X --> L
+    L["Log: CHANGELOG.md per proposal, coach/LOG.md per iteration, git commit"]
+    L --> ST{"Stop? 15:45, 2 iterations with no keep, or the user says stop"}
+    ST -->|no| B
+    ST -->|yes| E[End]
+```
+
 ## 6. What you can and can't change
 
 | You can change | You can't change |
