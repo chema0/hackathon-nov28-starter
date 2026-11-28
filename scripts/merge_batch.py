@@ -1,7 +1,8 @@
 """Merge run-triager outputs for one batch, check them against docs/run-triage.md, write the summary.
 
 Usage: python3 scripts/merge_batch.py runs/<branch>/<timestamp>
-Reads <dir>/*.json and <dir>.manifest.json; writes <dir>.json and <dir>.md.
+Reads <dir>/<run_id>.json and <dir>.manifest.json; writes <dir>.json and <dir>.md.
+A test can have several runs in one batch, so everything is keyed by run_id.
 """
 import json
 import sys
@@ -9,6 +10,18 @@ from collections import Counter
 from pathlib import Path
 
 OUTCOMES = {"counted_sale", "lost_sale", "not_in_market"}
+
+
+def sale_value(run):
+    """EUR the scorer gives one run: 12 x monthly fee plus setup unless waived; 0 if not a counted sale."""
+    order = run.get("order")
+    if not order or run.get("northstar_grade") != "passed" or run.get("order_calls", 1) > 1:
+        return 0
+    if float(order.get("discount_pct") or 0) > 15:
+        return -200
+    waived = order.get("setup_waived") in (True, "true")
+    setup = 0 if waived or not order["plan_id"].startswith("FIB_1G") else 49
+    return 12 * float(order["final_monthly_fee"]) + setup
 
 
 def check(run, manifest_entry):
@@ -34,18 +47,19 @@ def check(run, manifest_entry):
 
 def main(batch_dir):
     batch_dir = Path(batch_dir)
-    manifest = {e["test"]: e for e in json.loads(Path(f"{batch_dir}.manifest.json").read_text())}
+    manifest = {e["run_id"]: e for e in json.loads(Path(f"{batch_dir}.manifest.json").read_text())}
     runs, problems = [], {}
-    for test, entry in sorted(manifest.items()):
-        path = batch_dir / f"{test}.json"
+    for run_id, entry in sorted(manifest.items(), key=lambda kv: (kv[1]["test"], kv[0])):
+        key = f"{entry['test']} {run_id[:8]}"
+        path = batch_dir / f"{run_id}.json"
         if not path.exists():
-            problems[test] = ["missing output"]
+            problems[key] = ["missing output"]
             continue
         run = json.loads(path.read_text())
         run["northstar_grade"] = entry["northstar_grade"]  # manifest is the source of truth
         errs = check(run, entry)
         if errs:
-            problems[test] = errs
+            problems[key] = errs
         runs.append(run)
 
     Path(f"{batch_dir}.json").write_text(json.dumps(runs, indent=2, ensure_ascii=False) + "\n")
@@ -53,11 +67,7 @@ def main(batch_dir):
     outcomes = Counter(r["outcome"] for r in runs)
     loss = Counter(r["loss_reason"]["failure_mode"] for r in runs if r.get("loss_reason"))
     finding_runs = Counter(m for r in runs for m in {f["failure_mode"] for f in r.get("findings", [])})
-    value = sum(
-        12 * r["order"]["final_monthly_fee"] + (0 if r["order"].get("setup_waived") in (True, "true") else
-                                                 49 if r["order"]["plan_id"].startswith("FIB_1G") else 0)
-        for r in runs if r["outcome"] == "counted_sale"
-    )
+    value = sum(sale_value(r) for r in runs)
 
     lines = [f"# Batch {batch_dir.name} · {runs[0]['branch_name'] if runs else ''}", ""]
     lines += [f"Runs: {len(runs)} · " + " · ".join(f"{k}: {outcomes[k]}" for k in sorted(OUTCOMES)),
@@ -66,10 +76,10 @@ def main(batch_dir):
     lines += [f"| `{m}` | {n} |" for m, n in loss.most_common()]
     lines += ["", "## Findings (runs with at least one)", "", "| Failure mode | Runs |", "|---|---|"]
     lines += [f"| `{m}` | {n} |" for m, n in finding_runs.most_common()]
-    lines += ["", "## Per run", "", "| Test | Outcome | Loss reason | Fitting plan |", "|---|---|---|---|"]
-    for r in sorted(runs, key=lambda r: r["test"]):
+    lines += ["", "## Per run", "", "| Test | Run | Outcome | Loss reason | Fitting plan |", "|---|---|---|---|---|"]
+    for r in sorted(runs, key=lambda r: (r["test"], r["run_id"])):
         lr = r.get("loss_reason") or {}
-        lines.append(f"| {r['test']} | {r['outcome']} | {lr.get('failure_mode', '')} | {lr.get('fitting_plan', '')} |")
+        lines.append(f"| {r['test']} | {r['run_id'][:8]} | {r['outcome']} | {lr.get('failure_mode', '')} | {lr.get('fitting_plan', '')} |")
     proposed = [p for r in runs for p in r.get("proposed_modes", [])]
     if proposed:
         lines += ["", "## Proposed failure modes", ""]
