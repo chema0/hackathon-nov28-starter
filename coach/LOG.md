@@ -2,6 +2,13 @@
 
 One block per coach-loop iteration, newest first. Format and rules: `.claude/skills/coach-loop/SKILL.md`. Each tested change also gets an entry in `CHANGELOG.md`.
 
+## Iteration 2 · 12:12
+- baseline: development-branch 01a221ae, 23/40, 14537 EUR, top loss reasons weak-objection-handling (4), unsupported-claim (3), plan-misfit (3), order-without-explicit-yes (2)
+- proposals: P1 admit missing details (unsupported-claim, 4635 EUR); P2 cheaper plan+extra before discount (plan-misfit, 1488 EUR); P3 confirm request is not a yes (order-without-explicit-yes, 1008 EUR); P1b hand-made variant of P1 with the callback only after a refused close
+- tested: P1 coach-i2-p1-honest-gaps 11918 EUR (-18.0 %, discard); P2 coach-i2-p2-cheaper-combo 15698 EUR (+8.0 %, keep); P3 coach-i2-p3-confirm-not-yes 16064.6 EUR (+10.5 %, keep, 26/40); P1b still running
+- decision: P3 chosen (highest EUR). PR #3 opened and approved, but merge refused: development-branch has uncommitted working changes from someone else. Waiting for the team to commit or discard them. Not deployed.
+- next: merge and deploy P3 once development-branch is clean; then rebase P2 on it and re-test, since P2 and P3 fix different losses.
+
 ## Iteration 1 · 11:45
 - baseline: development-branch 01a221ae (v3 prompt), 23/40 counted sales, 14537 EUR (scored with order-reader, not triaged; batch runs/development-branch/20261128-1133)
 - proposals: P1 tool descriptions back the v3 prompt (hand-made, not from change-proposer)
