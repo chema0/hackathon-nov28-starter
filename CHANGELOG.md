@@ -14,6 +14,12 @@ evidence: 3 lost runs where a cheaper plan + extra line fit (P-011 x2, P-020 800
 change:   prompt section 3 · Negotiate: before any discount, offer a cheaper plan + extra combination that covers the need at list price; offer it again if a discount is refused over the month-13 revert.
 result:   public set 14537 -> 15698 EUR over 40 runs (gain +8.0 %), no regression. P-011 still lost both runs; gains came from P-001, P-014, P-016.
 
+## v6-P1b · 12:20 · rolled back
+made by:  hand
+evidence: P1 lost 18 %; hypothesis that its early callback offer turned closable calls into no-orders
+change:   as P1, but the callback is offered only after the buyer refuses a no-commitment close; the agent must ask for the order once after admitting the gap
+result:   public set 14537 -> 13742 EUR over 40 runs (gain -5.5 %), 22 counted sales, no regression. Better than P1 (-18 %) but none of the targeted buyers (P-002, P-008, P-013) converted. Honest-gap handling does not win these buyers.
+
 ## v6-P1 · 12:12 · rolled back
 made by:  coach
 evidence: 5 lost runs where the buyer asked for a detail the catalog lacks (P-002 x2, P-008, P-010, P-013)
