@@ -8,13 +8,13 @@ Scoring note: since 13:55 the scorer counts a sale priced off the catalog as 0 (
 made by:  hand (Claude Code session)
 evidence: in the last three batches, repeating the same question after a no rescued 0 sales (P-002, P-008, P-009, P-011, P-013, P-020), and the agent ended calls without a different offer; P-011 lost twice with the price 1-6 EUR above the buyer's number and no discount step or cheaper combination offered; P-017 sold at 85 (`FIB_1G_2` + `LINE_30` x2) instead of 89 (`FIB_1G_4`)
 change:   section 5: after a no, a second and different offer that removes the reason (smallest discount step, cheaper covering plan or one extra less, setup waiver, or the fact that answers the doubt), via `price_quote`; never end with a customer who needs something without it · section 2, lines: offer the plan that already includes all the lines before a smaller plan plus two or more extra lines, fall back only on a price objection
-result:   not tested before merge (merged on request, freeze at 15:55); post-merge check pending
+result:   not tested before merge (merged on request) · post-merge check, public set, 1 run each, with the new model: 13 sales, 7,345 EUR (Iteration 6 batch: 14 sales, 8,125; Iteration 7 batch: 12 sales, 7,730) · within run-to-run noise, not a proven gain or loss · P-017 now sold as `FIB_1G_4` at 89 + 49 setup (1,117, was 1,069) · P-011 got the 5 % second offer and still refused the 12-month commitment · lost P-003: the buyer asked for mesh after accepting, 74 with mesh was above their number · 0 Northstar fails, highest discount 5 %, no double order
 
 ## Iteration 7 · 15:21 · deployed (PR #16)
 made by:  hand (Claude Code session)
 evidence: same as Iteration 6: 6 of 11 no-sales on the 15:00 scorer round lost on "I can't confirm"; Iteration 6 covers five question types (fees, price guarantee, data limits, speed, TV), other questions still had no rule
 change:   one bullet added to the confident-answers list: with no exact data, answer with the logical consequence of a known fact (fiber to the home = lowest latency and most stable speed; no other fees = nothing extra for equipment), never a new figure, name or list, never "the information is missing"
-result:   not tested before merge (merged on request, freeze at 15:55); post-merge check pending
+result:   not tested before merge (merged on request) · post-merge check, public set, 1 run each: 12 sales, 7,730 EUR (Iteration 6 batch: 14 sales, 8,125) · gained P-008 (877, no latency figure invented) · lost P-001, P-009, P-014 · within run-to-run noise · no invented figures, channels or competitions; 0 Northstar fails, no discount, no double order
 
 ## Iteration 6 · 15:16 · deployed (PR #15)
 made by:  hand (Claude Code session; two read-only analysis agents over the scorer runs and our own runs)
