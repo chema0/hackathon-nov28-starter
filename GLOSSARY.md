@@ -5,7 +5,7 @@ The language the coach uses to measure the Nimbus sales agent and to explain why
 ## Runs and outcomes
 
 **Batch**:
-The latest run of each public adversarial test on one branch, read as one test pass.
+The runs of all 20 public adversarial tests on one branch commit, started together and read as one measurement. The coach loop runs each test twice.
 _Avoid_: Test round, iteration
 
 **Counted sale**:
@@ -45,3 +45,29 @@ _Avoid_: Root cause, primary error
 **Issue triage**:
 Sorting GitHub issues with the labels in `docs/agents/triage-labels.md`. Not related to run triage.
 _Avoid_: Triage (alone)
+
+## Coaching
+
+**Change proposal**:
+One concrete edit to the agent's prompt, initial message or a tool description, with its exact text and the batch evidence for it.
+_Avoid_: Direction, idea, suggestion
+
+**Iteration**:
+One pass of the coach loop: a baseline, its change proposals, one test batch per proposal, and one decision.
+_Avoid_: Round, cycle
+
+**Baseline**:
+The triaged batch of `development-branch` that the proposals of an iteration are measured against.
+_Avoid_: Control, before
+
+**Regression**:
+A test that sold in every baseline run and in no run of a proposal.
+_Avoid_: Breakage
+
+**Keep**:
+The decision for a proposal that sells at least 5 % more EUR than the baseline with no regression. A kept proposal is merged and deployed.
+_Avoid_: Win, accept
+
+**Discard**:
+The decision for a proposal that is not kept. Its branch stays as it is and nothing live changes.
+_Avoid_: Roll back (in this loop), reject
