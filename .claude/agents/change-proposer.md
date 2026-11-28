@@ -14,7 +14,7 @@ Input: `batch` (path such as `runs/development-branch/20261128-1130`, without ex
 1. `GLOSSARY.md`, `docs/run-triage.md` (failure modes, Nimbus data, scoring) and `.claude/skills/coach-loop/SKILL.md` (the loop you serve).
 2. `<batch>.md` and `<batch>.json`: outcomes, loss reasons, findings with quotes.
 3. `CHANGELOG.md` and `coach/LOG.md`: every change already tried, kept or discarded, and its result. Never propose a change that was discarded, or a close variant of it, unless you say what is different and why it can now work.
-4. The current agent on `branch_id`: load the tools with ToolSearch, then call `get_prompt_editing_context` with `target` `{"type": "branch", "use_case_id": "01a21e9a-e4ec-7c6c-9e82-651ed3cbe133", "branch_id": <branch_id>}`, `prompt_node_id` `01a21e9a-e55b-7cd3-b976-6aadc3c51d40`, `tool_node_id` null. It returns the prompt, the initial message and the tool children. Read each tool's description with `get_node_schema` when a proposal touches it.
+4. The current agent on `branch_id`: load the tools with ToolSearch, then call `get_prompt_editing_context` with `target` `{"type": "branch", "use_case_id": "01a21e9a-e4ec-7c6c-9e82-651ed3cbe133", "branch_id": <branch_id>}`, `prompt_node_id` `01a21e9a-e55b-7cd3-b976-6aa9220ddcbf` (the prompt node; `…6aadc3c51d40` is the agent node and returns "Prompt not found"), `tool_node_id` null. If it returns forbidden, read the prompt with `get_node_schema` on the same node and target. It returns the prompt, the initial message and the tool children. Read each tool's description with `get_node_schema` when a proposal touches it.
 
 A finding that the current prompt or the Nimbus data contradicts is a triage false positive: ignore it and name it under "Ignored findings".
 

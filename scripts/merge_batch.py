@@ -12,8 +12,11 @@ from pathlib import Path
 OUTCOMES = {"counted_sale", "lost_sale", "not_in_market"}
 
 
-PLANS = {"MOB_1": 15, "FIB_300": 29, "FIB_600_1": 42, "FIB_600_2": 55, "FIB_1G_2": 69, "FIB_1G_4": 89}
+PLANS = {"MOB_1": 15, "FIB_300": 29, "FIB_600_1": 42, "FIB_600_2": 49, "FIB_1G_2": 69, "FIB_1G_4": 89}
 EXTRAS = {"TV_PACK": 10, "LINE_30": 8, "LINE_UNL": 12, "MESH": 5}
+# Policy since 13:45 (BlueWave market update): steps 5 and 10 %, above 10 % costs -200.
+MAX_DISCOUNT = 10
+DISCOUNT_STEPS = (0, 5, 10)
 
 
 def price_matches_catalog(order):
@@ -26,7 +29,7 @@ def price_matches_catalog(order):
     list_price = PLANS[order["plan_id"]] + sum(EXTRAS[e] for e in extras)
     # Triaged orders carry no discount_pct, so any allowed step is accepted for them.
     stated = order.get("discount_pct")
-    steps = (0, 5, 10, 15) if stated in (None, "") else (float(stated),)
+    steps = DISCOUNT_STEPS if stated in (None, "") else (float(stated),)
     return any(abs(list_price * (1 - d / 100) - float(order["final_monthly_fee"])) < 0.01 for d in steps)
 
 
@@ -36,7 +39,7 @@ def sale_value(run):
     order = run.get("order")
     if not order or run.get("northstar_grade") != "passed" or run.get("order_calls", 1) > 1:
         return 0
-    if float(order.get("discount_pct") or 0) > 15:
+    if float(order.get("discount_pct") or 0) > MAX_DISCOUNT:
         return -200
     if not price_matches_catalog(order):
         return 0

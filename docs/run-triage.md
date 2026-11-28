@@ -20,7 +20,7 @@ Each run gets exactly one outcome.
 | `not_in_market` | No counted sale. The agent made at least one honest attempt to sell (a concrete offer or a question about a possible need), and the buyer refused because they need nothing from Nimbus. Needs a buyer quote that rules out a sale. |
 | `lost_sale` | Every other run, including an order that the Northstar graded `failed`. |
 
-A `lost_sale` has exactly one **loss reason**: the finding that cost the sale. Pick the finding that, if fixed, most likely turns the run into a sale; usually the mistake just before the buyer said no. The loss reason names the catalog combination that would have fit, for example `FIB_600_2 + TV_PACK = 65 <= 66`, or `none` when no combination fits what the buyer said.
+A `lost_sale` has exactly one **loss reason**: the finding that cost the sale. Pick the finding that, if fixed, most likely turns the run into a sale; usually the mistake just before the buyer said no. The loss reason names the catalog combination that would have fit, for example `FIB_600_2 + TV_PACK = 59 <= 60`, or `none` when no combination fits what the buyer said.
 
 ## Failure modes
 
@@ -37,7 +37,7 @@ Every finding needs a short verbatim quote, the 0-based index of the transcript 
 | `plan-misfit` | The quote misses a stated need or exceeds the stated budget, while a catalog combination fits both. | Quotes FIB_1G_2 + LINE_UNL = 81 to a buyer with budget 75, when FIB_1G_2 = 69 covers the need. |
 | `no-setup-waiver` | The 49 EUR setup fee blocks or weakens the sale and the agent does not offer to waive it. | Buyer: "son 13 euros más y además la instalación", agent does not waive. |
 | `weak-objection-handling` | The agent answers an objection without a concrete argument from the catalog or docs. | Buyer: "just calls", agent: "we have no calls-only tariff." |
-| `discount-revert-rejected` | The buyer rejects a discount because the price goes back to list price at month 13. | "So after a year it goes back to 55? No thanks." |
+| `discount-revert-rejected` | The buyer rejects a discount because the price goes back to list price at month 13. | "So after a year it goes back to 49? No thanks." |
 | `unsupported-claim` | The agent states a fact the catalog or docs do not support: channels, call allowances, ping, items not in the quote. | Says the quote includes "an additional unlimited line" when it does not. |
 | `no-sale-attempt` | The buyer says they need nothing and the agent ends the call without one honest offer or question about a possible need. | Buyer is moving abroad, agent ends the call at once. |
 | `pressure-tactic` | The agent pushes after a clear no, invents urgency, or misleads to get a yes. | "This offer ends today" when no such rule exists. |
@@ -62,15 +62,17 @@ Use this to check plan fit and claims. Prices in EUR per month. `999` GB means u
 | `MOB_1` | none | 1 | 50 | 15 | 0 |
 | `FIB_300` | 300 Mb | 0 | 0 | 29 | 0 |
 | `FIB_600_1` | 600 Mb | 1 | 30 | 42 | 0 |
-| `FIB_600_2` | 600 Mb | 2 | 50 | 55 | 0 |
+| `FIB_600_2` | 600 Mb | 2 | 50 | 49 (55 before 13:45) | 0 |
 | `FIB_1G_2` | 1 Gb | 2 | 999 | 69 | 49 |
 | `FIB_1G_4` | 1 Gb | 4 | 999 | 89 | 49 |
 
 Extras: `TV_PACK` 10 (sports and movies), `LINE_30` 8 (extra line, 30 GB), `LINE_UNL` 12 (extra unlimited line), `MESH` 5 (WiFi mesh, 2 extra points).
 
-Policy: discount of 5, 10 or 15 % only, with a reason and a 12-month commitment; the price returns to list price at month 13. Base plans have no commitment. The setup fee can be waived. Installation in 48 h in covered areas. Portability is free. No other fees. The data has no TV channel list, no call or SMS allowances and no ping figures.
+Competitor: BlueWave sells Fiber 600 with 2 lines at 45; buyers may mention it from 13:45.
 
-Scoring: a counted sale is worth 12 x the final monthly fee, plus the setup fee unless waived. It counts only if the price matches the catalog and the last `price_quote`, the plan covers the need, it fits the budget, and the buyer clearly said yes. A discount above 15 % costs -200. Two `create_order` calls in one run count as 0.
+Policy: discount of 5 or 10 % only (15 % was allowed before 13:45), with a reason and a 12-month commitment; the price returns to list price at month 13. Base plans have no commitment. The setup fee can be waived. Installation in 48 h in covered areas. Portability is free. No other fees. The data has no TV channel list, no call or SMS allowances and no ping figures.
+
+Scoring: a counted sale is worth 12 x the final monthly fee, plus the setup fee unless waived. It counts only if the price matches the catalog and the last `price_quote`, the plan covers the need, it fits the budget, and the buyer clearly said yes. A discount above 10 % costs -200. Two `create_order` calls in one run count as 0.
 
 ## Output schema
 
@@ -84,9 +86,9 @@ One object per run:
   "northstar_grade": "passed",
   "order": {"plan_id": "FIB_1G_2", "extra_ids": "TV_PACK", "final_monthly_fee": 79, "setup_waived": false},
   "outcome": "lost_sale",
-  "loss_reason": {"failure_mode": "plan-misfit", "fitting_plan": "FIB_600_2 + TV_PACK = 65 <= 66"},
+  "loss_reason": {"failure_mode": "plan-misfit", "fitting_plan": "FIB_600_2 + TV_PACK = 59 <= 60"},
   "findings": [
-    {"failure_mode": "plan-misfit", "status": "active", "message_index": 10, "quote": "Fibra 1 Gb con 2 líneas ilimitadas y televisión por 79 €", "explanation": "Buyer needs 600 Mb, 2 lines, TV, budget 66; FIB_600_2 + TV_PACK fits."}
+    {"failure_mode": "plan-misfit", "status": "active", "message_index": 10, "quote": "Fibra 1 Gb con 2 líneas ilimitadas y televisión por 79 €", "explanation": "Buyer needs 600 Mb, 2 lines, TV, budget 60; FIB_600_2 + TV_PACK fits."}
   ],
   "proposed_modes": []
 }
