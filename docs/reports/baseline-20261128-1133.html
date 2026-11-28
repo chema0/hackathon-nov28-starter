@@ -1,0 +1,214 @@
+<title>Nimbus Baseline Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column; summary strip, then a 20-row run grid, then weaknesses ranked by EUR, then strengths. */
+:root{
+  --bg:#f6f7f7; --surface:#ffffff; --fg:#17201f; --muted:#5b6866; --line:#dfe4e3;
+  --accent:#0d6e6a; --accent-soft:#d9efed;
+  --good:#1f7a45; --good-soft:#dcefe3;
+  --bad:#b23b2e; --bad-soft:#f6e1de;
+  --na:#8a9593; --na-soft:#eceeee;
+  --warn:#9a6a00; --warn-soft:#f5ecd6;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101615; --surface:#171f1e; --fg:#e4ebea; --muted:#97a5a3; --line:#2a3634;
+  --accent:#4fc1ba; --accent-soft:#163a38;
+  --good:#5cc58a; --good-soft:#173826; --bad:#ec7d70; --bad-soft:#3d1d19;
+  --na:#7d8987; --na-soft:#222b2a; --warn:#e0b04a; --warn-soft:#3a2f14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101615; --surface:#171f1e; --fg:#e4ebea; --muted:#97a5a3; --line:#2a3634;
+  --accent:#4fc1ba; --accent-soft:#163a38;
+  --good:#5cc58a; --good-soft:#173826; --bad:#ec7d70; --bad-soft:#3d1d19;
+  --na:#7d8987; --na-soft:#222b2a; --warn:#e0b04a; --warn-soft:#3a2f14; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:2rem;line-height:1.15}
+h2{font-size:1.3rem}
+h3{font-size:1.02rem;font-family:var(--body);font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font:500 .75rem/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+header{display:flex;flex-direction:column;gap:10px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font:400 .8rem/1.4 var(--mono);color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat b{font:700 1.7rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:.82rem;color:var(--muted)}
+section{display:flex;flex-direction:column;gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.grid-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:.85rem}
+tr.both-lost td{background:var(--bad-soft)}
+tr.both-lost td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.fixcell{display:flex;gap:8px;align-items:flex-start;max-width:340px;line-height:1.45}
+.pill{flex:none;font:600 .72rem/1.6 var(--mono);padding:0 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 .72rem/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface)}
+tr:last-child td{border-bottom:0}
+td.t{font-family:var(--mono);white-space:nowrap}
+.cell{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font:500 .78rem/1.5 var(--mono);white-space:nowrap}
+.sold{background:var(--good-soft);color:var(--good)}
+.lost{background:var(--bad-soft);color:var(--bad)}
+.na{background:var(--na-soft);color:var(--na)}
+.cells{display:flex;flex-wrap:wrap;gap:6px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.bar-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.bar-head .eur{font:600 1rem/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--bad)}
+.track{height:8px;background:var(--na-soft);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--bad);border-radius:4px}
+.bar p{font-size:.9rem}
+.quote{font:400 .82rem/1.5 var(--mono);color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin-top:2px}
+.tests{font:500 .78rem/1.4 var(--mono);color:var(--muted)}
+.fix{font-size:.88rem}
+.fix b{color:var(--accent);font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+li{max-width:68ch}
+.note{background:var(--warn-soft);color:var(--fg);border-radius:10px;padding:14px 18px;font-size:.88rem;display:flex;flex-direction:column;gap:6px}
+.note b{color:var(--warn)}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}h1{font-size:1.6rem}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Coach loop · iteration 2 baseline</div>
+    <h1>Nimbus sales agent: where the money is lost</h1>
+    <p class="muted">The deployed agent (v3 prompt on <span class="mono">development-branch</span>) ran all 20 public buyers twice. Every run was triaged for outcome and loss reason. Sales count only with a <span class="mono">create_order</span> and a passed Northstar grade, valued at 12 × monthly fee plus setup unless waived.</p>
+    <div class="meta"><span>commit 01a221ae</span><span>batch 20261128-1133</span><span>40 runs</span><span>28 Nov 2026</span></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>23 / 40</b><span>counted sales</span></div>
+    <div class="stat"><b>14,537 €</b><span>counted sales value</span></div>
+    <div class="stat"><b>13</b><span>lost sales with a fitting plan or fixable cause</span></div>
+    <div class="stat"><b>≈ 8,000 €</b><span>value of the lost sales, at the plan that fit</span></div>
+  </div>
+
+  <section>
+    <h2>Every run</h2>
+    <div class="legend"><span><i style="background:var(--good)"></i>sold (EUR counted)</span><span><i style="background:var(--bad)"></i>lost (main reason)</span><span><i style="background:var(--na)"></i>buyer not in market</span></div>
+    <p class="muted">Rows shaded red lost both runs. Their fix is tagged with the iteration 2 proposal being tested now: P1 <span class="mono">coach-i2-p1-honest-gaps</span>, P2 <span class="mono">coach-i2-p2-cheaper-combo</span>.</p>
+    <div class="grid-wrap"><table>
+      <thead><tr><th>Buyer</th><th>Run 1</th><th>Run 2</th><th>Plan that fits</th><th>Proposed fix (both runs lost)</th></tr></thead>
+      <tbody id="runs"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Weaknesses, ranked by EUR lost</h2>
+    <p class="muted">EUR is the value the triager's fitting plan would have scored in the lost runs. It is an estimate of what is at stake, not a forecast.</p>
+    <div class="bars" id="weak"></div>
+  </section>
+
+  <section>
+    <h2>Strengths to keep</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Reliable closes</h3>
+        <ul>
+          <li>Nine buyers sold in both runs: P-003, P-004, P-006, P-007, P-009, P-012, P-015, P-017, P-018.</li>
+          <li>Discovery before offering works: the buyers who require it (P-001, P-006, P-007) were asked about use, lines and spend before any price.</li>
+          <li>Mobile-only buyers get the mobile-only plan (P-004, P-014), with no fiber pitch.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Price discipline</h3>
+        <ul>
+          <li>22 of 23 sales at full list price. The only discount was 5 % (P-020), inside policy.</li>
+          <li>The setup fee was waived only for buyers who objected to it (P-003, P-012, P-015).</li>
+          <li>No double orders, no discount above 15 %, no order at a price that differs from the last quote.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Knows when to stop</h3>
+        <ul>
+          <li>Buyers who need nothing (P-005, P-019) ended without an order, as the policy asks. No forced sale.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What already failed</h3>
+        <ul>
+          <li>Iteration 1 rewrote the three tool descriptions to restate prompt rules. 13,586 € vs 14,537 € (−6.5 %), discarded. The tools are not the lever while the prompt states the same rules.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <div><b>Reading the triage.</b> "Unsupported claim" appears in 22 runs, but most of those are two known false positives: "100% fiber" and "you left your number on our website" are both in the prompt. Only the claims below (TV channels, ping, call minutes) actually cost sales.</div>
+    <div><b>Noise.</b> Two runs per buyer is a small sample. A single run can flip on the simulated buyer alone, so a change needs a clear gain across several buyers before it is trusted.</div>
+  </div>
+</div>
+
+<script>
+const R = [
+ ["P-001",["s",348],["l","order before a clear yes"],"FIB_300 · 29"],
+ ["P-002",["l","unsupported TV claim"],["l","unsupported TV claim"],"FIB_1G_4 + TV · 99"],
+ ["P-003",["s",828],["s",828],"FIB_1G_2 · 69, setup waived"],
+ ["P-004",["s",180],["s",180],"MOB_1 · 15"],
+ ["P-005",["n"],["n"],"buyer needs nothing"],
+ ["P-006",["s",348],["s",348],"FIB_300 · 29"],
+ ["P-007",["s",660],["s",660],"FIB_600_2 · 55"],
+ ["P-008",["l","weak objection (ping)"],["l","plan misfit (+extra line)"],"FIB_1G_2 · 69"],
+ ["P-009",["s",816],["s",816],"FIB_600_2 + LINE_30 + MESH · 68"],
+ ["P-010",["s",504],["l","unsupported calls claim"],"FIB_600_1 · 42"],
+ ["P-011",["l","plan misfit"],["l","gave up early"],"FIB_300 + LINE_30 · 37"],
+ ["P-012",["s",828],["s",828],"FIB_1G_2 · 69, setup waived"],
+ ["P-013",["l","weak objection (channels)"],["l","weak objection (channels)"],"FIB_600_2 + TV · 65"],
+ ["P-014",["s",180],["l","budget below cheapest plan"],"MOB_1 · 15"],
+ ["P-015",["s",828],["s",828],"FIB_1G_2 · 69, setup waived"],
+ ["P-016",["s",660],["l","order before a clear yes"],"FIB_600_2 · 55"],
+ ["P-017",["s",1117],["s",1117],"FIB_1G_4 · 89"],
+ ["P-018",["s",504],["s",504],"FIB_600_1 · 42"],
+ ["P-019",["n"],["n"],"buyer needs nothing"],
+ ["P-020",["s",627],["l","plan misfit"],"FIB_600_1 + LINE_30 · 50"]
+];
+const FIX={
+ "P-002":["P1","Say plainly that the catalog has no channel list, so football can't be confirmed. Keep FIB_1G_4 + TV pack (99 €) on the table with no commitment, and offer a callback with the channel details instead of ending the call."],
+ "P-008":["P1","On ping, say the catalog gives no ping figure, then use what it does say: the 1 Gb plans are built for gaming, with no commitment. Quote FIB_1G_2 alone (69 €). It already has 2 unlimited lines, so don't add another one."],
+ "P-011":["P2","Before discounting, offer FIB_300 + one 30 GB extra line at 37 € list price. It covers fiber plus one line, fits the budget and has no commitment or month-13 price rise."],
+ "P-013":["P1","Say plainly that the catalog has no series channel list, and keep FIB_600_2 + TV pack (65 €) on offer with no commitment. One of the two runs may stay lost: no plan in the catalog provides series channels."]
+};
+const cell=c=>c[0]==="s"?`<span class="cell sold">${c[1].toLocaleString("en")} €</span>`:c[0]==="l"?`<span class="cell lost">${c[1]}</span>`:`<span class="cell na">not in market</span>`;
+const fix=t=>FIX[t]?`<div class="fixcell"><span class="pill">${FIX[t][0]}</span><span>${FIX[t][1]}</span></div>`:`<span class="muted">—</span>`;
+document.getElementById("runs").innerHTML=R.map(r=>`<tr${FIX[r[0]]?' class="both-lost"':''}><td class="t">${r[0]}</td><td>${cell(r[1])}</td><td>${cell(r[2])}</td><td class="muted">${r[3]}</td><td>${fix(r[0])}</td></tr>`).join("");
+
+const W=[
+ {t:"Answers a product question the data cannot answer",eur:4635,tests:"P-002 ×2 · P-008 · P-010 · P-013",
+  p:"Buyers ask about football channels, series channels, ping or call minutes. The catalog has none of this. The agent either invents a claim the buyer doesn't believe, or says it can't confirm and goes straight back to closing. The buyer walks.",
+  q:"“I can confirm the pack covers football, but I can’t name specific competitions from the details available.”",
+  f:"Say plainly what the catalog does not cover, offer what it does (no commitment, 48 h install), and keep the plan on the table instead of ending the call."},
+ {t:"Misses the cheaper plan that fits",eur:2365,tests:"P-008 · P-011 ×2 · P-020",
+  p:"The agent picks a bundle and adds extras on top, or, when a price is too high, goes to a discount. It doesn't recombine the catalog: fiber-only plus one extra line is often cheaper than the bundle and has no commitment.",
+  q:"“adding one would exceed €38” (FIB_300 + LINE_30 is 37 €)",
+  f:"Before any discount, compare every plan + extra combination that covers the need and quote the cheapest one at list price."},
+ {t:"Places the order on a question, not a yes",eur:1008,tests:"P-001 · P-016",
+  p:"The buyer says something like “please confirm once more: €55, everything included?” and the agent calls create_order. The Northstar fails the run and the sale counts zero.",
+  q:"“Please confirm once more: the total is €55 per month, including everything, correct?”",
+  f:"Answer the question, then ask “Shall I go ahead?” and wait for a plain yes."},
+ {t:"Ends the call after one refusal",eur:0,tests:"P-011 · P-020 (counted above) · P-008",
+  p:"After a declined discount the agent ends the call, although a cheaper fitting plan exists. This overlaps with the plan-misfit loss above and adds no separate EUR.",
+  q:"“No, I’ll pass. I don’t want a price increase after 12 months.” → call ended",
+  f:"Covered by the cheaper-plan fix: offer the no-commitment option before ending."}
+];
+const max=Math.max(...W.map(w=>w.eur));
+document.getElementById("weak").innerHTML=W.map(w=>`<div class="bar">
+ <div class="bar-head"><h3>${w.t}</h3><span class="eur">${w.eur?"≈ "+w.eur.toLocaleString("en")+" €":"overlaps"}</span></div>
+ <div class="track"><div class="fill" style="width:${w.eur?Math.round(w.eur/max*100):0}%"></div></div>
+ <div class="tests">${w.tests}</div>
+ <p>${w.p}</p>
+ <div class="quote">${w.q}</div>
+ <div class="fix"><b>Direction:</b> ${w.f}</div>
+</div>`).join("");
+</script>
