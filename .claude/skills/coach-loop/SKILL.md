@@ -17,14 +17,14 @@ Starting this skill is the user's approval for these actions, and only these: cr
 | `development-branch` id | `01a21e9a-e4f3-7317-b677-83279badcd77` |
 | Agent prompt node | `01a21e9a-e55b-7cd3-b976-6aadc3c51d40` |
 | Authoring mode | Classic |
-| Runs per test per branch | 2 (20 public tests, so 40 runs per batch) |
+| Runs per test per branch | 2 (20 public tests and 20 custom buyers, so 80 runs per batch) |
 | Keep threshold | gain of 5 % or more in counted-sales EUR, and no regression |
 | Stop | at 15:45, after 2 iterations in a row with no kept change, or when the user says stop |
 
 ## Setup, once per session
 
 1. `start_authoring_session` with `mode` `classic`. Pass its `authoring_session_id` on every HappyRobot call that accepts it.
-2. `get_adversarial_tests` with `useCaseId` and `branchId` of `development-branch`. Keep the 20 public tests (`P-001` to `P-020`): their `testId` and name. Ignore tests the team added.
+2. `get_adversarial_tests` with `useCaseId` and `branchId` of `development-branch`. Keep the 20 public tests (`P-001` to `P-020`) and the 20 custom buyers (`C-001` to `C-020`, folder `custom`): their `testId` and name. Ignore other tests the team added.
 3. `get_deployment_targets`: keep the id of the target for the `development` environment.
 4. Read the last block of `coach/LOG.md` to continue the iteration count.
 
@@ -45,6 +45,7 @@ Starting this skill is the user's approval for these actions, and only these: cr
 3. **Apply.** For each proposal `Pk`: `create_branch` from `development-branch`, named `coach-i<n>-p<k>-<short-slug>`. Apply the proposal's `apply` block with the named tool on that branch (`target` `{"type": "branch", ...}`). Read the result back with `get_prompt_editing_context` and check that the change is there and nothing else changed. `commit_branch` with the proposal title as the message.
 4. **Test.** Run and score a batch on every proposal branch, all branches in parallel.
 5. **Compare.** For each branch run `python3 scripts/compare_batches.py <baseline>.json runs/<branch>/<ts>.json`. It prints `baseline_eur`, `proposal_eur`, `gain`, `regressions` and `decision`:
+   Only public tests decide. The script also prints `custom_baseline_eur`, `custom_proposal_eur` and `custom_regressions` for the custom buyers: log them, never use them to keep or discard.
    - `keep`: gain of 5 % or more and no regression. A regression is a test that sold in both baseline runs and in neither proposal run.
    - `mixed`: some gain, but below 5 % or with a regression.
    - `discard`: no gain.
@@ -56,15 +57,15 @@ Starting this skill is the user's approval for these actions, and only these: cr
 
 ## Log
 
-`CHANGELOG.md` (judges read it): one entry per tested proposal, newest first, in its template. Use `deployed` for the merged one and `rolled back` for every other, with `made by: coach`. `evidence` is the proposal's evidence line. `change` is the exact edit. `result` is `public set <baseline_eur> -> <proposal_eur> EUR over 40 runs (gain x %)`, plus the regressions.
+`CHANGELOG.md` (judges read it): one entry per tested proposal, newest first, in its template. Use `deployed` for the merged one and `rolled back` for every other, with `made by: coach`. `evidence` is the proposal's evidence line. `change` is the exact edit. `result` is `public set <baseline_eur> -> <proposal_eur> EUR over 40 runs (gain x %)`, plus the regressions, then `· custom buyers <custom_baseline_eur> -> <custom_proposal_eur> EUR over 40 runs`, plus the custom regressions.
 
 `coach/LOG.md` (the team's step log): one block per iteration, newest first:
 
 ```
 ## Iteration <n> · <HH:MM>
-- baseline: <branch> <commit8>, <counted sales>/40, <EUR> EUR, top loss reasons <mode (n)>, ...
+- baseline: <branch> <commit8>, public <counted sales>/40 <EUR> EUR, custom <counted sales>/40 <EUR> EUR, top loss reasons <mode (n)>, ...
 - proposals: P1 <title> (<mode>, <EUR at stake>); P2 ...; P3 ...
-- tested: P1 <branch> <EUR> (<gain>, <decision>); P2 ...; P3 ...
+- tested: P1 <branch> <EUR> (<gain>, <decision>, custom <EUR>); P2 ...; P3 ...
 - decision: <merged Pk as commit8 and deployed | showed mixed Pk to the user: answer | discarded all>, because <reason>
 - next: <what the next iteration starts from>
 ```
